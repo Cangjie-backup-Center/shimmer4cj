@@ -39,13 +39,13 @@ public class ShimmerElement {
     private var moveDelay: Duration = Duration.millisecond * 40
     private var coordinates: Array<Float64> = Array<Float64>([0.0, 0.0, 0.0, 0.0])
 
-    private var gradientBase: Float64 = -100.0
+    private var gradientBase: Float64 = 0.0
     private var canvasGradient: CanvasGradient = canvasContext.createLinearGradient(gradientBase, 0.0, -50.0, 50.0)
 
     @BuilderParam
     var content: () -> Unit
     @State
-    var gradientValue: Float64 = gradientBase
+    var gradientValue: Float64 = 0.0
 
     @State
     var mWidth: Float64 = 0.0
@@ -84,6 +84,8 @@ public class ShimmerElement {
             if (mShowState) {
                 Canvas(canvasContext).width(mWidth).height(mHeight).onReady({
                     =>
+                    gradientBase = -mShimmer.fixedWidth
+                    gradientValue = gradientBase
                     repeatDraw()
                 })
             }
@@ -155,7 +157,7 @@ public class ShimmerElement {
         }
 
         if (mShimmer.mShowShimmer) {
-            timer = Timer.once(mShimmer.repeatDelay, {=> repeatDraw()})
+            timer = Timer.once(moveDelay, {=> repeatDraw()})
         }
     }
 
@@ -329,18 +331,35 @@ public class ShimmerElement {
     private func gradientValueSubtraction(widthOrHeight: Float64): Float64 {
         var titlSin: Float64 = sinTilt()
         if (titlSin == 0.0) {
-            gradientValue - (widthOrHeight / Float64(mShimmer.animationDuration) * TILT_PARAM * TILT_COEFFICIENT)
+            var tmp = (widthOrHeight / Float64(mShimmer.animationDuration) * TILT_PARAM * TILT_COEFFICIENT)
+            moveDelay = Duration.millisecond * (Float64(mShimmer.animationDuration) / widthOrHeight * tmp)
+            gradientValue - tmp
         } else {
-            gradientValue - (widthOrHeight / Float64(mShimmer.animationDuration) * TILT_PARAM * abs(titlSin))
+            var tmp = (widthOrHeight / Float64(mShimmer.animationDuration) * TILT_PARAM * abs(titlSin))
+            moveDelay = Duration.millisecond * (Float64(mShimmer.animationDuration) / widthOrHeight * tmp)
+            gradientValue - tmp
         }
     }
 
     private func gradientValueAddition(widthOrHeight: Float64): Float64 {
         var titlSin: Float64 = sinTilt()
         if (titlSin == 0.0) {
-            gradientValue + (widthOrHeight / Float64(mShimmer.animationDuration) * TILT_PARAM * TILT_COEFFICIENT)
+            var tmp = (widthOrHeight / Float64(mShimmer.animationDuration) * TILT_PARAM * TILT_COEFFICIENT)
+            moveDelay = Duration.millisecond * (Float64(mShimmer.animationDuration) / widthOrHeight * tmp)
+            gradientValue + tmp
         } else {
-            gradientValue + (widthOrHeight / Float64(mShimmer.animationDuration) * TILT_PARAM * abs(titlSin))
+            var tmp = (widthOrHeight / Float64(mShimmer.animationDuration) * TILT_PARAM * abs(titlSin))
+            moveDelay = Duration.millisecond * (Float64(mShimmer.animationDuration) / widthOrHeight * tmp)
+            gradientValue + tmp
+        }
+    }
+
+    private func setMoveDelay(widthOrHeight: Float64): Unit {
+        var titlSin: Float64 = sinTilt()
+        if (titlSin == 0.0) {
+            moveDelay = Duration.millisecond * Float64(mShimmer.animationDuration) / (TILT_PARAM * TILT_COEFFICIENT)
+        } else {
+            moveDelay = Duration.millisecond * Float64(mShimmer.animationDuration) / (TILT_PARAM * abs(titlSin))
         }
     }
 

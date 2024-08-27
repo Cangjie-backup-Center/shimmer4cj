@@ -188,6 +188,9 @@ public class Shimmer {
      */
     public func showShimmer(state: Bool): Shimmer {
         this.mShowShimmer = state
+        if (!state) {
+        	resetData()
+        }
         return this
     }
 
@@ -198,13 +201,6 @@ public class Shimmer {
      */
     public func getShimmerState(): Bool {
         return mShowShimmer
-    }
-
-    private func resetColor(): Unit {
-        highlightColor = Color.WHITE
-        backgroundColor = Color.BLACK
-        updateColors()
-        updatePositions()
     }
 
     private func updateColors() {
@@ -233,6 +229,31 @@ public class Shimmer {
             positions[2] = min((1.0 + intensity + 0.001) / 2.0, 1.0)
             positions[3] = min((1.0 + intensity + dropOffset) / 2.0, 1.0)
         }
+    }
+
+    private func resetData(): Unit {
+        direction = ShimmerDirections.LEFT_TO_RIGHT
+        shape = ShimmerShapes.LINEAR
+
+        colors = Array<Color>([Color.BLACK, Color.WHITE, Color.WHITE, Color.BLACK])
+        positions = Array<Float64>([0.0, 0.4, 0.6, 1.0])
+        highlightColor = Color.WHITE
+        backgroundColor = Color.BLACK
+
+        fixedWidth = 100.0
+        fixedHeight = 0.0
+        widthRatio = 1.0
+        heightRatio = 1.0
+        intensity = 0.0
+        dropOffset = 0.5
+        tilt = 90
+        autoStart = true
+        repeatCount = -1
+        repeatMode = PlayMode.Normal
+
+        animationDuration = 2000
+        repeatDelay = Duration.millisecond * 50
+        startDelay = Duration.millisecond * 100
     }
 
     private func setFixedHeight(fixedHeight: Float64): Shimmer {

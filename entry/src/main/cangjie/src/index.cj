@@ -43,6 +43,7 @@ class MyView {
                         evt =>
                             mShimmer.setDirection(ShimmerDirections.LEFT_TO_RIGHT).setFixedWidth(50.0)
                                     .setShape(ShimmerShapes.LINEAR).setRepeatMode(PlayMode.Normal)
+                                    .setTilt(90)
                                     .showShimmer(true)
                     }.fontSize(20).width(90.percent).height(40).padding(5).margin(5)
 
