@@ -3,34 +3,92 @@
  */
 package ohos_app_cangjie_entry
 
-internal import ohos.base.LengthProp
-internal import ohos.component.Column
-internal import ohos.component.Row
-internal import ohos.component.Button
-internal import ohos.component.Text
-internal import ohos.component.CustomView
-internal import ohos.component.CJEntry
-internal import ohos.component.loadNativeView
-internal import ohos.state_manage.SubscriberManager
-internal import ohos.state_manage.ObservedProperty
-internal import ohos.state_manage.LocalStorage
-import ohos.state_macro_manage.Entry
-import ohos.state_macro_manage.Component
-import ohos.state_macro_manage.State
-import ohos.state_macro_manage.r
+import ohos.base.*
+import ohos.component.*
+import ohos.state_manage.*
+import ohos.state_macro_manage.*
+import shimmer.*
 
 @Entry
 @Component
 class MyView {
     @State
     var message: String = "Hello Cangjie"
+    @State
+    var mShimmer: Shimmer = Shimmer()
+
+    var testColor1: Color = Color(0, 191, 255, alpha: 0.2)
+    var testColor2: Color = Color(255, 193, 193, alpha: 1.0)
+
+    @Builder
+    func testComponent() {
+        Column() {
+            Text(message).width(200).height(200)
+        }.alignItems(HorizontalAlign.Center).justifyContent(FlexAlign.Center)
+    }
+
     func build() {
-        Row {
+        Scroll() {
             Column {
-                Button(message).onClick {
-                    evt => AppLog.info("Hello Cangjie")
-                }.fontSize(40).height(80)
-            }.width(100.percent)
-        }.height(100.percent)
+                Flex(FlexParams(justifyContent: FlexAlign.Center)) {
+                    ShimmerElement(mShimmer: mShimmer, content: testComponent)
+                }
+
+                Text("测试").fontSize(20).padding(5).margin(5)
+
+                Divider().padding(5).margin(5)
+
+                Column() {
+                    Button("从左到右-长方形闪光").onClick {
+                        evt =>
+                            mShimmer.setDirection(ShimmerDirections.LEFT_TO_RIGHT).setFixedWidth(50.0)
+                                    .setShape(ShimmerShapes.LINEAR).setRepeatMode(PlayMode.Normal)
+                                    .showShimmer(true)
+                    }.fontSize(20).width(90.percent).height(40).padding(5).margin(5)
+
+                    Button("从上到下-长方形闪光").onClick {
+                        evt =>
+                            mShimmer.setDirection(ShimmerDirections.TOP_TO_BOTTOM).setFixedWidth(50.0)
+                                    .setShape(ShimmerShapes.LINEAR).setRepeatMode(PlayMode.Normal)
+                                    .showShimmer(true)
+                    }.fontSize(20).width(90.percent).height(40).padding(5).margin(5)
+
+                    Button("左上到右下-倾斜长方形闪光").onClick {
+                        evt =>
+                            mShimmer.setDirection(ShimmerDirections.LEFT_TO_RIGHT).setFixedWidth(50.0)
+                                    .setShape(ShimmerShapes.LINEAR).setRepeatMode(PlayMode.Normal)
+                                    .setTilt(50)
+                                    .showShimmer(true)
+                    }.fontSize(20).width(90.percent).height(40).padding(5).margin(5)
+
+                    Button("从上到下到上循环-长方形闪光").onClick {
+                        evt =>
+                            mShimmer.setDirection(ShimmerDirections.TOP_TO_BOTTOM).setFixedWidth(50.0)
+                                    .setShape(ShimmerShapes.LINEAR).setRepeatMode(PlayMode.Reverse)
+                                    .showShimmer(true)
+                    }.fontSize(20).width(90.percent).height(40).padding(5).margin(5)
+
+                    Button("从左到右-圆形闪光").onClick {
+                        evt =>
+                            mShimmer.setDirection(ShimmerDirections.LEFT_TO_RIGHT).setFixedWidth(50.0)
+                                    .setShape(ShimmerShapes.RADIAL).setRepeatMode(PlayMode.Normal)
+                                    .showShimmer(true)
+                    }.fontSize(20).width(90.percent).height(40).padding(5).margin(5)
+
+                    Button("修改闪光的颜色为当前文字和按钮颜色").onClick {
+                        evt =>
+                            mShimmer.setDirection(ShimmerDirections.LEFT_TO_RIGHT).setFixedWidth(50.0)
+                                    .setShape(ShimmerShapes.LINEAR).setRepeatMode(PlayMode.Normal)
+                                    .setShimmerColor(testColor2, testColor1)
+                                    .showShimmer(true)
+                    }.fontSize(18).width(90.percent).height(40).padding(5).margin(5).fontColor(testColor2).backgroundColor(testColor1)
+
+                    Button("关闭闪光效果").onClick {
+                        evt =>
+                            mShimmer.showShimmer(false)
+                    }.fontSize(20).width(90.percent).height(40).padding(5).margin(5)
+                }
+            }
+        }
     }
 }
