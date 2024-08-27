@@ -1,0 +1,363 @@
+/*
+ * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights resvered.
+ */
+package shimmer
+
+import ohos.base.*
+import ohos.component.*
+import ohos.state_manage.*
+import ohos.state_macro_manage.*
+import ohos.ui_test.*
+import ohos.system_date_time.*
+
+import std.math.sin
+import std.math.cos
+import std.math.tan
+import std.math.abs
+import std.math.min
+import std.math.max
+import std.math.MathExtension
+import std.sync.Timer
+import std.time.Duration
+import std.regex.Regex
+
+/**
+ * class shimmer component
+ */
+@Component
+public class ShimmerElement {
+    private let TILT_PARAM: Float64 = 50.0
+    private let TILT_COEFFICIENT: Float64 = 0.5
+
+    private var canvasSettings: RenderingContextSettings = RenderingContextSettings(antialias: true)
+    private var canvasContext: CanvasRenderingContext2D = CanvasRenderingContext2D(this.canvasSettings)
+
+    private var ids: String = ""
+    private var isFlag: Bool = false
+    private var timer: ?Timer = None
+
+    private var moveDelay: Duration = Duration.millisecond * 40
+    private var coordinates: Array<Float64> = Array<Float64>([0.0, 0.0, 0.0, 0.0])
+
+    private var gradientBase: Float64 = -100.0
+    private var canvasGradient: CanvasGradient = canvasContext.createLinearGradient(gradientBase, 0.0, -50.0, 50.0)
+
+    @BuilderParam
+    var content: () -> Unit
+    @State
+    var gradientValue: Float64 = gradientBase
+
+    @State
+    var mWidth: Float64 = 0.0
+    @State
+    var mHeight: Float64 = 0.0
+
+    @Watch[shimmerWatch]
+    @State
+    var mShimmer: Shimmer = Shimmer()
+
+    @State
+    var mShowState: Bool = true
+
+    protected override func aboutToAppear(): Unit {
+        ids = generateID()
+    }
+
+    func generateID(): String {
+        let currentTime = SystemDateTime.getCurrentTime(isNano: true)
+        return "id_${currentTime}"
+    }
+
+    func build() {
+        Stack() {
+            Stack() {
+                content()
+            }.id(ids).onAreaChange(
+                {
+                    oldValue, newValue =>
+                    var rectUtil = ComponentRectUtils()
+                    mWidth = rectUtil.getRectWidth(ids)
+                    mHeight = rectUtil.getRectHeight(ids)
+                }
+            )
+
+            if (mShowState) {
+                Canvas(canvasContext).width(mWidth).height(mHeight).onReady({
+                    =>
+                    repeatDraw()
+                })
+            }
+        }
+    }
+
+    func shimmerWatch(): Unit {
+        mShowState = mShimmer.mShowShimmer
+    }
+
+    private func repeatDraw(): Unit {
+        canvasContext.clearRect(0.0, 0.0, mWidth, mHeight)
+        canvasGradient.release()
+
+        if (mShimmer.shape == ShimmerShapes.LINEAR) {
+            match (mShimmer.direction) {
+                case ShimmerDirections.LEFT_TO_RIGHT => createDirectionLeftToRight()
+                case ShimmerDirections.TOP_TO_BOTTOM => createDirectionTopToBottom()
+                case ShimmerDirections.RIGHT_TO_LEFT => createDirectionRightToLeft()
+                case ShimmerDirections.BOTTOM_TO_TOP => createDirectionBottomToTop()
+            }
+        } else {
+            canvasGradient = canvasContext.createRadialGradient(gradientValue, (mHeight / 2.0), 0.0, gradientValue,
+                (mHeight / 2.0), (mHeight / 2.0))
+        }
+
+        canvasGradient.addColorStop(mShimmer.positions[0], mShimmer.colors[0])
+        canvasGradient.addColorStop(mShimmer.positions[1], mShimmer.colors[1])
+        canvasGradient.addColorStop(mShimmer.positions[2], mShimmer.colors[2])
+        canvasGradient.addColorStop(mShimmer.positions[3], mShimmer.colors[3])
+
+        canvasContext.fillStyle(canvasGradient)
+        canvasContext.fillRect(0.0, 0.0, mWidth, mHeight)
+
+        if (mShimmer.shape == ShimmerShapes.LINEAR) {
+            match (mShimmer.direction) {
+                case ShimmerDirections.TOP_TO_BOTTOM => if (mShimmer.repeatMode.getValue() == PlayMode.Reverse.getValue(
+                )) {
+                    linearShapeReverseModeTopToBottom()
+                } else {
+                    linearShapeOtherModeTopToBottom()
+                }
+
+                case ShimmerDirections.RIGHT_TO_LEFT => if (mShimmer.repeatMode.getValue() == PlayMode.Reverse.getValue(
+                )) {
+                    linearShapeReverseModeRightToLeft()
+                } else {
+                    linearShapeOtherModeRightToLeft()
+                }
+
+                case ShimmerDirections.BOTTOM_TO_TOP => if (mShimmer.repeatMode.getValue() == PlayMode.Reverse.getValue(
+                )) {
+                    linearShapeReverseModeBottomToTop()
+                } else {
+                    linearShapeOtherModeBottomToTop()
+                }
+                case _ => if (mShimmer.repeatMode.getValue() == PlayMode.Reverse.getValue()) {
+                    linearShapeReverseModeDefault()
+                } else {
+                    linearShapeOtherModeDefault()
+                }
+            }
+        } else {
+            if (mShimmer.repeatMode.getValue() == PlayMode.Reverse.getValue()) {
+                otherShapeReverseMode()
+            } else {
+                otherShapeOtherMode()
+            }
+        }
+
+        if (mShimmer.mShowShimmer) {
+            timer = Timer.once(mShimmer.repeatDelay, {=> repeatDraw()})
+        }
+    }
+
+    private func titlConfirm(): Bool {
+        var titlRange = min(360, max(mShimmer.tilt, 0))
+        match (titlRange) {
+            case 90 => return false
+        	case 180 => return true
+            case 270 => return false
+            case 360 => return true
+            case _ => return false
+        }
+    }
+
+    private func createDirectionLeftToRight() {
+        if (titlConfirm()) {
+            var x1: Float64 = gradientValue + mShimmer.fixedWidth
+            canvasGradient = canvasContext.createLinearGradient(gradientValue, 0.0, x1, 0.0)
+        } else {
+            var y0: Float64 = gradientValue * tanTilt()
+            var x1: Float64 = gradientValue + (mShimmer.fixedWidth * cosTilt())
+            var y1: Float64 = (gradientValue + (mShimmer.fixedWidth * cosTilt())) * tanTilt()
+            canvasGradient = canvasContext.createLinearGradient(gradientValue, y0, x1, y1)
+        }
+    }
+
+    private func createDirectionRightToLeft() {
+        if (titlConfirm()) {
+            var x1: Float64 = gradientValue - mShimmer.fixedWidth
+            canvasGradient = canvasContext.createLinearGradient(gradientValue, 0.0, x1, 0.0)
+        } else {
+            var y0: Float64 = gradientValue * tanTilt()
+            var x1: Float64 = gradientValue - (mShimmer.fixedWidth * cosTilt())
+            var y1: Float64 = (gradientValue - (mShimmer.fixedWidth * cosTilt())) * tanTilt()
+            canvasGradient = canvasContext.createLinearGradient(gradientValue, y0, x1, y1)
+        }
+    }
+
+    private func createDirectionTopToBottom() {
+        canvasGradient = canvasContext.createLinearGradient(0.0, gradientValue, 0.0,
+            (gradientValue + mShimmer.fixedWidth))
+    }
+
+    private func createDirectionBottomToTop() {
+        canvasGradient = canvasContext.createLinearGradient(0.0, gradientValue, 0.0,
+            (gradientValue - mShimmer.fixedWidth))
+    }
+
+    private func linearShapeReverseModeDefault() {
+        if (gradientValue > (mWidth - gradientBase)) {
+            gradientValue = gradientValueSubtraction(mWidth)
+            isFlag = true
+        } else {
+            if (gradientValue <= gradientBase) {
+                isFlag = false
+            }
+            if (isFlag) {
+                gradientValue = gradientValueSubtraction(mWidth)
+            } else {
+                gradientValue = gradientValueAddition(mWidth)
+            }
+        }
+    }
+
+    private func linearShapeReverseModeRightToLeft() {
+        if (gradientValue <= gradientBase) {
+            gradientValue = mWidth - gradientBase
+            isFlag = true
+        } else {
+            if (isFlag) {
+                gradientValue = gradientValueSubtraction(mWidth)
+                if (gradientValue <= gradientBase) {
+                    gradientValue = 0.0
+                    isFlag = false
+                }
+            } else {
+                gradientValue = gradientValueAddition(mWidth)
+            }
+        }
+    }
+
+    private func linearShapeReverseModeTopToBottom() {
+        if (gradientValue > (mHeight - gradientBase)) {
+            gradientValue = gradientValueSubtraction(mHeight)
+            isFlag = true
+        } else {
+            if (gradientValue <= gradientBase) {
+                isFlag = false
+            }
+            if (isFlag) {
+                gradientValue = gradientValueSubtraction(mHeight)
+            } else {
+                gradientValue = gradientValueAddition(mHeight)
+            }
+        }
+    }
+
+    private func linearShapeReverseModeBottomToTop() {
+        if (gradientValue <= gradientBase) {
+            gradientValue = mHeight - gradientBase
+            isFlag = true
+        } else {
+            if (isFlag) {
+                gradientValue = gradientValueSubtraction(mHeight)
+                if (gradientValue <= gradientBase) {
+                    gradientValue = 0.0
+                    isFlag = false
+                }
+            } else {
+                gradientValue = gradientValueAddition(mHeight)
+            }
+        }
+    }
+
+    private func linearShapeOtherModeDefault() {
+        if (gradientValue > (mWidth - gradientBase)) {
+            gradientValue = gradientBase
+        } else {
+            gradientValue = gradientValueAddition(mWidth)
+        }
+    }
+
+    private func linearShapeOtherModeRightToLeft() {
+        if (gradientValue <= gradientBase) {
+            gradientValue = mWidth - gradientBase
+        } else {
+            gradientValue = gradientValueSubtraction(mWidth)
+        }
+    }
+
+    private func linearShapeOtherModeTopToBottom() {
+        if (gradientValue > (mHeight - gradientBase)) {
+            gradientValue = gradientBase
+        } else {
+            gradientValue = gradientValueAddition(mHeight)
+        }
+    }
+
+    private func linearShapeOtherModeBottomToTop() {
+        if (gradientValue <= gradientBase) {
+            gradientValue = mHeight - gradientBase
+        } else {
+            gradientValue = gradientValueSubtraction(mHeight)
+        }
+    }
+
+    private func otherShapeReverseMode() {
+        if (gradientValue > (mWidth - gradientBase)) {
+            gradientValue = gradientValueSubtraction(mWidth)
+            isFlag = true
+        } else {
+            if (gradientValue <= gradientBase) {
+                isFlag = false
+            }
+            if (isFlag) {
+                gradientValue = gradientValueSubtraction(mWidth)
+            } else {
+                gradientValue = gradientValueAddition(mWidth)
+            }
+        }
+    }
+
+    private func otherShapeOtherMode() {
+        if (gradientValue > (mWidth - gradientBase)) {
+            gradientValue = gradientBase
+        } else {
+            gradientValue = gradientValueAddition(mWidth)
+        }
+    }
+
+    private func gradientValueSubtraction(widthOrHeight: Float64): Float64 {
+        var titlSin: Float64 = sinTilt()
+        if (titlSin == 0.0) {
+            gradientValue - (widthOrHeight / Float64(mShimmer.animationDuration) * TILT_PARAM * TILT_COEFFICIENT)
+        } else {
+            gradientValue - (widthOrHeight / Float64(mShimmer.animationDuration) * TILT_PARAM * abs(titlSin))
+        }
+    }
+
+    private func gradientValueAddition(widthOrHeight: Float64): Float64 {
+        var titlSin: Float64 = sinTilt()
+        if (titlSin == 0.0) {
+            gradientValue + (widthOrHeight / Float64(mShimmer.animationDuration) * TILT_PARAM * TILT_COEFFICIENT)
+        } else {
+            gradientValue + (widthOrHeight / Float64(mShimmer.animationDuration) * TILT_PARAM * abs(titlSin))
+        }
+    }
+
+    private func sinTilt(): Float64 {
+        return sin(Float64(mShimmer.tilt))
+    }
+
+    private func cosTilt(): Float64 {
+        return cos((Float64(90 - mShimmer.tilt) * Float64.PI) / 180.0)
+    }
+
+    private func tanTilt(): Float64 {
+        return tan((Float64(90 - mShimmer.tilt) * Float64.PI) / 180.0)
+    }
+
+    private func coordinatesOffset(startValue: Float64, endValue: Float64, percentValue: Float64): Float64 {
+        return startValue + (endValue - startValue) * percentValue
+    }
+}
+
