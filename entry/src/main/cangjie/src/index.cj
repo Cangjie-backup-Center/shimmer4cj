@@ -15,7 +15,7 @@ class MyView {
     @State
     var message: String = "Hello Cangjie"
     @State
-    var mShimmer: Shimmer = Shimmer()
+    var mShimmer: Shimmer = Shimmer().showShimmer(false)
 
     var testColor1: Color = Color(0, 191, 255, alpha: 0.2)
     var testColor2: Color = Color(255, 193, 193, alpha: 1.0)
