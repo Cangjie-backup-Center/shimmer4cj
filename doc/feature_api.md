@@ -41,7 +41,7 @@ public class Shimmer {
     public func setFixedWidth(fixedWidth: Float64): Shimmer 
 
     /**
-     * 设置闪光的强度，值越大，闪烁越大
+     * 设置闪光的强度，值越大，闪烁越大，生效范围 0-1
      *
      * @param intensity 强度值
      *
@@ -52,7 +52,7 @@ public class Shimmer {
     public func setIntensity(intensity: Float64): Shimmer 
 
     /**
-     * 设置微光渐变下降的速度，值越大，下降越明显
+     * 设置微光渐变下降的速度，值越大，下降越明显，生效范围 0-1
      *
      * @param dropOffset 渐变下降的速度
      *
@@ -63,7 +63,7 @@ public class Shimmer {
     public func setDropOffset(dropOffset: Float64): Shimmer 
 
     /**
-     * 设置闪光的倾斜角度
+     * 设置闪光的倾斜角度，生效范围 0-360
      *
      * @param tilt 倾斜角度
      *
@@ -92,6 +92,8 @@ public class Shimmer {
 
     /**
      * 设置闪光的播放模式
+     * PlayMode.Reverse 折返播放
+     * PlayMode.Normal、PlayMode.Alternate、PlayMode.AlternateReverse 都为同一方向循环播放
      *
      * @param mode 播放模式
      *
@@ -105,8 +107,6 @@ public class Shimmer {
      * @param millis 完整播放一次的限制时间
      *
      * @return Shimmer 修改了闪光完整播放一次的限制时间的控制器对象
-     *
-     * @return Shimmer 修改了闪光在子组件上绘制状态的控制器对象
      */
     public func setDuration(millis: Int64): Shimmer 
 
@@ -136,10 +136,10 @@ public class Shimmer {
  * 闪光运行方向枚举类
  */
 public enum ShimmerDirections {
-	| LEFT_TO_RIGHT
-    | TOP_TO_BOTTOM
-    | RIGHT_TO_LEFT
-    | BOTTOM_TO_TOP
+	| LEFT_TO_RIGHT  // 从左到右
+    | TOP_TO_BOTTOM  // 从右到左
+    | RIGHT_TO_LEFT  // 从上到下
+    | BOTTOM_TO_TOP  // 从下到上
 
     /**
      * 获取枚举对应的数值
@@ -151,11 +151,11 @@ public enum ShimmerDirections {
     /**
      * 比较方法覆写
      *
-     * @param right 另一个要匹配的ShimmerShapes对象
+     * @param right 另一个要匹配的ShimmerDirections对象
      *
      * @return Bool 当前枚举是否和入参的值相同 true表示相同 false表示不同
      */
-    public operator func ==(right: ShimmerShapes): Bool
+    public operator func ==(right: ShimmerDirections): Bool
 }
 
 
@@ -163,8 +163,8 @@ public enum ShimmerDirections {
  * 闪光形状枚举类
  */
 public enum ShimmerShapes {
-	| LINEAR
-    | RADIAL
+	| LINEAR // 条形
+    | RADIAL // 圆形
 
     /**
      * 获取枚举对应的数值
@@ -191,7 +191,7 @@ public enum ShimmerShapes {
  * 自定义组件构造器
  *
  * @参数 mShimmer 控制器
- * @参数 content 要添加闪光效果的组件，有@Builder标签修饰的
+ * @参数 content 要添加闪光效果的组件，需以@Builder标签修饰
  */
 ShimmerElement(mShimmer: mShimmer, content: testComponent)
 ```

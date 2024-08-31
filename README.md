@@ -17,11 +17,11 @@
 
 - 🌍 支持开启和停止闪烁效果
 
-- 🚀 支持条形、圆形等不同形状和不同颜色设置
+- 🚀 支持条形、圆形和不同颜色设置
 
 - 💡 支持上下、左右不同运动方向和倾斜角度设置
 
-- 🛠️ 支持播放速度和循环模式设置
+- 🛠️ 支持播放速度和播放模式设置
 
 
 ## 软件架构
@@ -108,7 +108,11 @@ import shimmer.*
 
 ```cangjie
 // 创建一个控制器
-@State var mShimmer: Shimmer = Shimmer()
+@State var testControl: Shimmer = Shimmer()
+
+// 要修改的颜色
+var testColor1: Color = Color(0, 191, 255, alpha: 0.2)
+var testColor2: Color = Color(255, 193, 193, alpha: 1.0)
 
 // 需要添加闪光效果的组件
 @Builder
@@ -119,38 +123,46 @@ func testComponent() {
 }
 
 // 添加ShimmerElement组件
-ShimmerElement(mShimmer: mShimmer, content: testComponent)
+ShimmerElement(mShimmer: testControl, content: testComponent)
 ```
 
 
 显示控制
 ```cangjie
 // 设置运行方向
-mShimmer.setDirection(ShimmerDirections.TOP_TO_BOTTOM)
+testControl.setDirection(ShimmerDirections.TOP_TO_BOTTOM)
 
 // 设置闪光形状
-mShimmer.setShape(ShimmerShapes.LINEAR)
+testControl.setShape(ShimmerShapes.LINEAR)
 
 // 设置闪光宽度
-mShimmer.setFixedWidth(50.0)
+testControl.setFixedWidth(50.0)
 
 // 设置播放模式
-mShimmer.setRepeatMode(PlayMode.Normal)
+testControl.setRepeatMode(PlayMode.Normal)
 
 // 设置倾斜角度
-mShimmer.setTilt(50) 
+testControl.setTilt(50) 
 
 // 设置闪光过度颜色和底色
-mShimmer.setShimmerColor(testColor2, testColor1)
+testControl.setShimmerColor(testColor2, testColor1)
 
 // 设置播放时间
-mShimmer.setDuration(2000)
+testControl.setDuration(2000)
+
+// 设置光亮的强度
+testControl.setIntensity(0.1)
+
+// 设置渐变的程度
+testControl.setDropOffset(1.0)
 ```
 
 ## 约束与限制
-在下述版本验证通过：
+版本验证通过：DevEco Studio: 5.0.3.700
 
-DevEco Studio: 5.0.3.700
+1. 圆形闪光当前只支持从左到右方向
+2. 倾斜只在左右移动中生效
+3. 暂不支持指定重复次数
 
 ## 开源协议
 
