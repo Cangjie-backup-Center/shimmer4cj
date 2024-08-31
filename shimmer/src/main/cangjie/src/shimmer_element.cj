@@ -9,7 +9,7 @@ import ohos.state_manage.*
 import ohos.state_macro_manage.*
 import ohos.ui_test.*
 import ohos.system_date_time.*
-
+import ohos.concurrency.launch
 import std.math.sin
 import std.math.cos
 import std.math.tan
@@ -52,15 +52,19 @@ public class ShimmerElement {
     @State
     var mHeight: Float64 = 0.0
 
-    @Watch[shimmerWatch]
     @State
     var mShimmer: Shimmer = Shimmer()
 
-    @State
-    var mShowState: Bool = true
-
     protected override func aboutToAppear(): Unit {
         ids = generateID()
+    }
+
+    protected override func aboutToDisappear(): Unit {
+        if (let Some(t) <- timer) {
+            t.cancel()
+            timer = None
+        }
+        canvasGradient.release()
     }
 
     func generateID(): String {
@@ -81,91 +85,97 @@ public class ShimmerElement {
                 }
             )
 
-            if (mShowState) {
-                Canvas(canvasContext).width(mWidth).height(mHeight).onReady({
-                    =>
-                    gradientBase = -mShimmer.fixedWidth
-                    gradientValue = gradientBase
-                    repeatDraw()
-                })
+            if (mShimmer.mShowShimmer) {
+                Canvas(canvasContext).width(mWidth).height(mHeight).onReady(
+                    {
+                        =>
+                        gradientBase = -mShimmer.fixedWidth
+                        gradientValue = gradientBase
+                        repeatDraw()
+                    }
+                )
             }
         }
-    }
-
-    func shimmerWatch(): Unit {
-        mShowState = mShimmer.mShowShimmer
     }
 
     private func repeatDraw(): Unit {
-        canvasContext.clearRect(0.0, 0.0, mWidth, mHeight)
-        canvasGradient.release()
-
-        if (mShimmer.shape == ShimmerShapes.LINEAR) {
-            match (mShimmer.direction) {
-                case ShimmerDirections.LEFT_TO_RIGHT => createDirectionLeftToRight()
-                case ShimmerDirections.TOP_TO_BOTTOM => createDirectionTopToBottom()
-                case ShimmerDirections.RIGHT_TO_LEFT => createDirectionRightToLeft()
-                case ShimmerDirections.BOTTOM_TO_TOP => createDirectionBottomToTop()
+        if (!mShimmer.mShowShimmer) {
+            if (let Some(t) <- timer) {
+            	t.cancel()
+                timer = None
             }
-        } else {
-            canvasGradient = canvasContext.createRadialGradient(gradientValue, (mHeight / 2.0), 0.0, gradientValue,
-                (mHeight / 2.0), (mHeight / 2.0))
+            return
         }
 
-        canvasGradient.addColorStop(mShimmer.positions[0], mShimmer.colors[0])
-        canvasGradient.addColorStop(mShimmer.positions[1], mShimmer.colors[1])
-        canvasGradient.addColorStop(mShimmer.positions[2], mShimmer.colors[2])
-        canvasGradient.addColorStop(mShimmer.positions[3], mShimmer.colors[3])
+        launch {
+            canvasContext.clearRect(0.0, 0.0, mWidth, mHeight)
+            canvasGradient.release()
 
-        canvasContext.fillStyle(canvasGradient)
-        canvasContext.fillRect(0.0, 0.0, mWidth, mHeight)
-
-        if (mShimmer.shape == ShimmerShapes.LINEAR) {
-            match (mShimmer.direction) {
-                case ShimmerDirections.TOP_TO_BOTTOM => if (mShimmer.repeatMode.getValue() == PlayMode.Reverse.getValue(
-                )) {
-                    linearShapeReverseModeTopToBottom()
-                } else {
-                    linearShapeOtherModeTopToBottom()
+            if (mShimmer.shape == ShimmerShapes.LINEAR) {
+                match (mShimmer.direction) {
+                    case ShimmerDirections.LEFT_TO_RIGHT => createDirectionLeftToRight()
+                    case ShimmerDirections.TOP_TO_BOTTOM => createDirectionTopToBottom()
+                    case ShimmerDirections.RIGHT_TO_LEFT => createDirectionRightToLeft()
+                    case ShimmerDirections.BOTTOM_TO_TOP => createDirectionBottomToTop()
                 }
-
-                case ShimmerDirections.RIGHT_TO_LEFT => if (mShimmer.repeatMode.getValue() == PlayMode.Reverse.getValue(
-                )) {
-                    linearShapeReverseModeRightToLeft()
-                } else {
-                    linearShapeOtherModeRightToLeft()
-                }
-
-                case ShimmerDirections.BOTTOM_TO_TOP => if (mShimmer.repeatMode.getValue() == PlayMode.Reverse.getValue(
-                )) {
-                    linearShapeReverseModeBottomToTop()
-                } else {
-                    linearShapeOtherModeBottomToTop()
-                }
-                case _ => if (mShimmer.repeatMode.getValue() == PlayMode.Reverse.getValue()) {
-                    linearShapeReverseModeDefault()
-                } else {
-                    linearShapeOtherModeDefault()
-                }
-            }
-        } else {
-            if (mShimmer.repeatMode.getValue() == PlayMode.Reverse.getValue()) {
-                otherShapeReverseMode()
             } else {
-                otherShapeOtherMode()
+                canvasGradient = canvasContext.createRadialGradient(gradientValue, (mHeight / 2.0), 0.0, gradientValue,
+                    (mHeight / 2.0), (mHeight / 2.0))
+            }
+
+            canvasGradient.addColorStop(mShimmer.positions[0], mShimmer.colors[0])
+            canvasGradient.addColorStop(mShimmer.positions[1], mShimmer.colors[1])
+            canvasGradient.addColorStop(mShimmer.positions[2], mShimmer.colors[2])
+            canvasGradient.addColorStop(mShimmer.positions[3], mShimmer.colors[3])
+
+            canvasContext.fillStyle(canvasGradient)
+            canvasContext.fillRect(0.0, 0.0, mWidth, mHeight)
+
+            if (mShimmer.shape == ShimmerShapes.LINEAR) {
+                match (mShimmer.direction) {
+                    case ShimmerDirections.TOP_TO_BOTTOM => if (mShimmer.repeatMode.getValue() ==
+                        PlayMode.Reverse.getValue()) {
+                        linearShapeReverseModeTopToBottom()
+                    } else {
+                        linearShapeOtherModeTopToBottom()
+                    }
+
+                    case ShimmerDirections.RIGHT_TO_LEFT => if (mShimmer.repeatMode.getValue() ==
+                        PlayMode.Reverse.getValue()) {
+                        linearShapeReverseModeRightToLeft()
+                    } else {
+                        linearShapeOtherModeRightToLeft()
+                    }
+
+                    case ShimmerDirections.BOTTOM_TO_TOP => if (mShimmer.repeatMode.getValue() ==
+                        PlayMode.Reverse.getValue()) {
+                        linearShapeReverseModeBottomToTop()
+                    } else {
+                        linearShapeOtherModeBottomToTop()
+                    }
+                    case _ => if (mShimmer.repeatMode.getValue() == PlayMode.Reverse.getValue()) {
+                        linearShapeReverseModeDefault()
+                    } else {
+                        linearShapeOtherModeDefault()
+                    }
+                }
+            } else {
+                if (mShimmer.repeatMode.getValue() == PlayMode.Reverse.getValue()) {
+                    otherShapeReverseMode()
+                } else {
+                    otherShapeOtherMode()
+                }
             }
         }
-
-        if (mShimmer.mShowShimmer) {
-            timer = Timer.once(moveDelay, {=> repeatDraw()})
-        }
+        timer = Timer.once(moveDelay, {=> repeatDraw()})
     }
 
     private func titlConfirm(): Bool {
         var titlRange = min(360, max(mShimmer.tilt, 0))
         match (titlRange) {
+            case 0 => return true
             case 90 => return false
-        	case 180 => return true
+            case 180 => return true
             case 270 => return false
             case 360 => return true
             case _ => return false
@@ -223,14 +233,17 @@ public class ShimmerElement {
     }
 
     private func linearShapeReverseModeRightToLeft() {
-        if (gradientValue <= gradientBase) {
+        if (gradientValue == gradientBase) {
             gradientValue = mWidth - gradientBase
             isFlag = true
         } else {
+            if (gradientValue > (mWidth - gradientBase)) {
+                isFlag = true
+            }
             if (isFlag) {
                 gradientValue = gradientValueSubtraction(mWidth)
                 if (gradientValue <= gradientBase) {
-                    gradientValue = 0.0
+                    gradientValue = gradientBase - 0.1
                     isFlag = false
                 }
             } else {
@@ -256,14 +269,17 @@ public class ShimmerElement {
     }
 
     private func linearShapeReverseModeBottomToTop() {
-        if (gradientValue <= gradientBase) {
+        if (gradientValue == gradientBase) {
             gradientValue = mHeight - gradientBase
             isFlag = true
         } else {
+            if (gradientValue > (mWidth - gradientBase)) {
+                isFlag = true
+            }
             if (isFlag) {
                 gradientValue = gradientValueSubtraction(mHeight)
                 if (gradientValue <= gradientBase) {
-                    gradientValue = 0.0
+                    gradientValue = gradientBase - 0.1
                     isFlag = false
                 }
             } else {

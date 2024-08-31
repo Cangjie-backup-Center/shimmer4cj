@@ -34,7 +34,6 @@ public class Shimmer {
     var dropOffset: Float64 = 0.5
     var tilt: Int64 = 90
 
-    var autoStart: Bool = true
     var alphaShimmer: Bool = true
     var repeatCount: Int64 = -1
     var repeatMode: PlayMode = PlayMode.Normal
@@ -89,7 +88,7 @@ public class Shimmer {
     }
 
     /**
-     * Set intensity
+     * Set intensity. The range is from 0 to 1
      *
      * @param intensity Intensity value
      *
@@ -97,16 +96,17 @@ public class Shimmer {
      *
      * @exception IllegalArgumentException Thrown when the input parameter is negative
      */
-    private func setIntensity(intensity: Float64): Shimmer {
+    public func setIntensity(intensity: Float64): Shimmer {
         if (intensity < 0.0) {
             throw IllegalArgumentException("[Shimmer Error]: intensity cannot be negative")
         }
         this.intensity = intensity
+        updatePositions()
         return this
     }
 
     /**
-     * Set the speed of the gradient
+     * Set the speed of the gradient. The range is from 0 to 1
      *
      * @param dropOffset Speed of the gradient
      *
@@ -114,16 +114,17 @@ public class Shimmer {
      *
      * @exception IllegalArgumentException Thrown when the input parameter is negative
      */
-    private func setDropOffset(dropOffset: Float64): Shimmer {
+    public func setDropOffset(dropOffset: Float64): Shimmer {
         if (dropOffset < 0.0) {
             throw IllegalArgumentException("[Shimmer Error]: dropOffset cannot be negative")
         }
         this.dropOffset = dropOffset
+        updatePositions()
         return this
     }
 
     /**
-     * Set the tilt angle
+     * Set the tilt angle. The range is from 0 to 360
      *
      * @param tilt Tilt angle
      *
@@ -172,10 +173,22 @@ public class Shimmer {
      * @exception IllegalArgumentException Thrown when the input parameter is negative
      */
     public func setDuration(millis: Int64): Shimmer {
-        if (millis < 0) {
-            throw IllegalArgumentException("[Shimmer Error]: millis cannot be negative")
+        if (millis <= 0) {
+            throw IllegalArgumentException("[Shimmer Error]: millis cannot be negative or zero")
         }
         animationDuration = millis
+        return this
+    }
+
+    /**
+     * Set the number of repetitions. Negative numbers indicate continuous repetition
+     *
+     * @param repeatCount number of repetitions
+     *
+     * @return Shimmer Shimmer object
+     */
+    public func setRepeatCount(repeatCount: Int64): Shimmer {
+        this.repeatCount = repeatCount
         return this
     }
 
@@ -247,7 +260,6 @@ public class Shimmer {
         intensity = 0.0
         dropOffset = 0.5
         tilt = 90
-        autoStart = true
         repeatCount = -1
         repeatMode = PlayMode.Normal
 
@@ -277,16 +289,6 @@ public class Shimmer {
             throw IllegalArgumentException("[Shimmer Error]: heightRatio cannot be negative")
         }
         this.heightRatio = heightRatio
-        return this
-    }
-
-    public func setAutoStart(status: Bool): Shimmer {
-        this.autoStart = status;
-        return this
-    }
-
-    private func setRepeatCount(repeatCount: Int64): Shimmer {
-        this.repeatCount = repeatCount;
         return this
     }
 
