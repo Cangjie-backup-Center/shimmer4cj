@@ -18,8 +18,11 @@ import std.math.min
 import std.math.max
 import std.math.MathExtension
 import std.sync.Timer
+import std.sync.sleep
 import std.time.Duration
 import std.regex.Regex
+
+import ohos.hilog.*
 
 /**
  * class shimmer component
@@ -34,7 +37,9 @@ public class ShimmerElement {
 
     private var ids: String = ""
     private var isFlag: Bool = false
+
     private var timer: ?Timer = None
+    private var drawEnd: Bool = false
 
     private var moveDelay: Duration = Duration.millisecond * 40
     private var coordinates: Array<Float64> = Array<Float64>([0.0, 0.0, 0.0, 0.0])
@@ -52,8 +57,7 @@ public class ShimmerElement {
     @State
     var mHeight: Float64 = 0.0
 
-    @State
-    var mShimmer: Shimmer = Shimmer()
+    @State @Watch[shimmerChange] var mShimmer: Shimmer = Shimmer()
 
     protected override func aboutToAppear(): Unit {
         ids = generateID()
@@ -91,10 +95,33 @@ public class ShimmerElement {
                         =>
                         gradientBase = -mShimmer.fixedWidth
                         gradientValue = gradientBase
-                        repeatDraw()
+                        repeatControl()
                     }
                 )
             }
+        }
+    }
+
+    func shimmerChange() {
+        Hilog.error(0x0000,"shimmerChange","--------------shimmerChange")
+    }
+
+    private func repeatControl(): Unit {
+        match (mShimmer.repeatCount) {
+        	case -1 => // 次数设置为-1时表示一直循环
+                drawEnd = false
+                repeatDraw()
+            case 0 => // 次数设置为0表示不播放
+                drawEnd = false
+            case _ => // 其他正整数
+                if (drawEnd) {
+                	// 如果本轮已经播放完次数就减一
+                    mShimmer.repeatCount -= 1
+                    // 增加一个延迟
+                    sleep(mShimmer.repeatDelay)
+                }
+                drawEnd = false
+                repeatDraw() // 继续触发播放
         }
     }
 
@@ -167,7 +194,8 @@ public class ShimmerElement {
                 }
             }
         }
-        timer = Timer.once(moveDelay, {=> repeatDraw()})
+
+        timer = Timer.once(moveDelay, {=> repeatControl()})
     }
 
     private func titlConfirm(): Bool {
@@ -220,6 +248,7 @@ public class ShimmerElement {
         if (gradientValue > (mWidth - gradientBase)) {
             gradientValue = gradientValueSubtraction(mWidth)
             isFlag = true
+            drawEnd = true
         } else {
             if (gradientValue <= gradientBase) {
                 isFlag = false
@@ -239,6 +268,7 @@ public class ShimmerElement {
         } else {
             if (gradientValue > (mWidth - gradientBase)) {
                 isFlag = true
+                drawEnd = true
             }
             if (isFlag) {
                 gradientValue = gradientValueSubtraction(mWidth)
@@ -256,6 +286,7 @@ public class ShimmerElement {
         if (gradientValue > (mHeight - gradientBase)) {
             gradientValue = gradientValueSubtraction(mHeight)
             isFlag = true
+            drawEnd = true
         } else {
             if (gradientValue <= gradientBase) {
                 isFlag = false
@@ -275,6 +306,7 @@ public class ShimmerElement {
         } else {
             if (gradientValue > (mWidth - gradientBase)) {
                 isFlag = true
+                drawEnd = true
             }
             if (isFlag) {
                 gradientValue = gradientValueSubtraction(mHeight)
@@ -291,6 +323,7 @@ public class ShimmerElement {
     private func linearShapeOtherModeDefault() {
         if (gradientValue > (mWidth - gradientBase)) {
             gradientValue = gradientBase
+            drawEnd = true
         } else {
             gradientValue = gradientValueAddition(mWidth)
         }
@@ -299,6 +332,7 @@ public class ShimmerElement {
     private func linearShapeOtherModeRightToLeft() {
         if (gradientValue <= gradientBase) {
             gradientValue = mWidth - gradientBase
+            drawEnd = true
         } else {
             gradientValue = gradientValueSubtraction(mWidth)
         }
@@ -307,6 +341,7 @@ public class ShimmerElement {
     private func linearShapeOtherModeTopToBottom() {
         if (gradientValue > (mHeight - gradientBase)) {
             gradientValue = gradientBase
+            drawEnd = true
         } else {
             gradientValue = gradientValueAddition(mHeight)
         }
@@ -315,6 +350,7 @@ public class ShimmerElement {
     private func linearShapeOtherModeBottomToTop() {
         if (gradientValue <= gradientBase) {
             gradientValue = mHeight - gradientBase
+            drawEnd = true
         } else {
             gradientValue = gradientValueSubtraction(mHeight)
         }
