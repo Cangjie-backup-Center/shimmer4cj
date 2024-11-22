@@ -5,7 +5,7 @@
 <p align="center">
 <img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.53.8-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v0.53.10-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
 
@@ -158,11 +158,15 @@ testControl.setDropOffset(1.0)
 ```
 
 ## 约束与限制
-版本验证通过：DevEco Studio: 5.0.3.700
 
 1. 圆形闪光当前只支持从左到右方向
 2. 倾斜只在左右移动中生效
-3. 暂不支持指定重复次数
+
+版本验证通过：
+
+DevEco Studio: 5.0.3.700
+
+Cangjie support Plugin: 5.0.3.800
 
 ## 开源协议
 

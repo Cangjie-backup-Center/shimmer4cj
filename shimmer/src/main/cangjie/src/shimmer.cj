@@ -35,11 +35,13 @@ public class Shimmer {
     var tilt: Int64 = 90
 
     var alphaShimmer: Bool = true
+
+    @Publish
     var repeatCount: Int64 = -1
+
     var repeatMode: PlayMode = PlayMode.Normal
     var animationDuration: Int64 = 2000
-    var repeatDelay: Duration = Duration.millisecond * 50
-    var startDelay: Duration = Duration.millisecond * 100
+    var repeatDelay: Duration = Duration.millisecond * 500
 
     @Publish
     var mShowShimmer: Bool = true
@@ -188,7 +190,11 @@ public class Shimmer {
      * @return Shimmer Shimmer object
      */
     public func setRepeatCount(repeatCount: Int64): Shimmer {
-        this.repeatCount = repeatCount
+        if (repeatCount < -1) {
+        	this.repeatCount = -1
+        } else {
+        	this.repeatCount = repeatCount
+        }
         return this
     }
 
@@ -265,7 +271,6 @@ public class Shimmer {
 
         animationDuration = 2000
         repeatDelay = Duration.millisecond * 50
-        startDelay = Duration.millisecond * 100
     }
 
     private func setFixedHeight(fixedHeight: Float64): Shimmer {
@@ -292,19 +297,11 @@ public class Shimmer {
         return this
     }
 
-    private func setRepeatDelay(millis: Int64): Shimmer {
+    public func setRepeatDelay(millis: Int64): Shimmer {
         if (millis < 0) {
             throw IllegalArgumentException("[Shimmer Error]: millis cannot be negative")
         }
         repeatDelay = Duration.millisecond * millis
-        return this
-    }
-
-    private func setStartDelay(millis: Int64): Shimmer {
-        if (millis < 0) {
-            throw IllegalArgumentException("[Shimmer Error]: millis cannot be negative")
-        }
-        startDelay = Duration.millisecond * millis
         return this
     }
 
