@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
  */
 package ohos_app_cangjie_entry
 
@@ -44,11 +44,11 @@ class MyView {
                         Router.push(url: "Test04")
                     }
 
-//                Button("其他测试").height(40).fontColor(0xFFFFFF).backgroundColor(0xFF0000)
-//                    .margin(top: 5, bottom: 5).align(Alignment.Center).fontSize(16)
-//                    .onClick {
-//                        Router.push(url: "Test05")
-//                    }
+                Button("循环次数测试").height(40).fontColor(0xFFFFFF).backgroundColor(0xFF0000)
+                    .margin(top: 5, bottom: 5).align(Alignment.Center).fontSize(16)
+                    .onClick {
+                        Router.push(url: "Test05")
+                    }
 
             }.width(100.percent)
         }.height(100.percent)

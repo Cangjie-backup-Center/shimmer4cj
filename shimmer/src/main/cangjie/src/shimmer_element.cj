@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
  */
 package shimmer
 
@@ -46,6 +46,8 @@ public class ShimmerElement {
 
     private var gradientBase: Float64 = 0.0
     private var canvasGradient: CanvasGradient = canvasContext.createLinearGradient(gradientBase, 0.0, -50.0, 50.0)
+
+    private var hasTitl: Bool = false
 
     @BuilderParam
     var content: () -> Unit
@@ -139,6 +141,7 @@ public class ShimmerElement {
             canvasGradient.release()
 
             if (mShimmer.shape == ShimmerShapes.LINEAR) {
+                hasTitl = titlConfirm()
                 match (mShimmer.direction) {
                     case ShimmerDirections.LEFT_TO_RIGHT => createDirectionLeftToRight()
                     case ShimmerDirections.TOP_TO_BOTTOM => createDirectionTopToBottom()
@@ -211,7 +214,7 @@ public class ShimmerElement {
     }
 
     private func createDirectionLeftToRight() {
-        if (titlConfirm()) {
+        if (hasTitl) {
             var x1: Float64 = gradientValue + mShimmer.fixedWidth
             canvasGradient = canvasContext.createLinearGradient(gradientValue, 0.0, x1, 0.0)
         } else {
@@ -223,7 +226,7 @@ public class ShimmerElement {
     }
 
     private func createDirectionRightToLeft() {
-        if (titlConfirm()) {
+        if (hasTitl) {
             var x1: Float64 = gradientValue - mShimmer.fixedWidth
             canvasGradient = canvasContext.createLinearGradient(gradientValue, 0.0, x1, 0.0)
         } else {
@@ -248,10 +251,10 @@ public class ShimmerElement {
         if (gradientValue > (mWidth - gradientBase)) {
             gradientValue = gradientValueSubtraction(mWidth)
             isFlag = true
-            drawEnd = true
         } else {
             if (gradientValue <= gradientBase) {
                 isFlag = false
+                drawEnd = true
             }
             if (isFlag) {
                 gradientValue = gradientValueSubtraction(mWidth)
@@ -286,10 +289,10 @@ public class ShimmerElement {
         if (gradientValue > (mHeight - gradientBase)) {
             gradientValue = gradientValueSubtraction(mHeight)
             isFlag = true
-            drawEnd = true
         } else {
             if (gradientValue <= gradientBase) {
                 isFlag = false
+                drawEnd = true
             }
             if (isFlag) {
                 gradientValue = gradientValueSubtraction(mHeight)
