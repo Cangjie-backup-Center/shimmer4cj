@@ -5,7 +5,7 @@
 <p align="center">
 <img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.53.10-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v0.53.13-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
 
@@ -77,7 +77,8 @@ ShimmerElement自定义组件结构简图
 
 ### 编译构建
 
-通过module引入
+1.module方式引入
+
 1. 克隆下载项目
 2. 将 shimmer 模块拷贝到应用项目下
 3. 修改自身应用 entry 下的 oh-package.json5 文件，在 dependencies 字段添加 "shimmer": "file:../shimmer"
@@ -103,6 +104,25 @@ ShimmerElement自定义组件结构简图
 ```cangjie
 import shimmer.*
 ```
+
+2.三方库方式引入
+1. 目标工程把 shimmer4cj 依赖库作为 git submodule 引入
+```
+> cd $工程根目录
+> mkdir third-party
+> cd third-party
+> git submodule add "https://gitcode.com/Cangjie-TPC/shimmer4cj.git"
+```
+2. 修改自身应用 entry/src/main/cangjie 下的 cjpm.toml 文件，添加依赖
+```
+[dependencies]
+    shimmer = {path = "../../../../third-party/shimmer4cj/shimmer/src/main/cangjie", version = "1.0.0"}
+```
+3. 在项目中引用
+```cangjie
+import shimmer.*
+```
+
 
 ### 功能示例
 
@@ -161,12 +181,13 @@ testControl.setDropOffset(1.0)
 
 1. 圆形闪光当前只支持从左到右方向
 2. 倾斜只在左右移动中生效
+3. 循环次数设置不适用圆形闪光
 
 版本验证通过：
 
-DevEco Studio: 5.0.3.700
+DevEco Studio: 5.0.3.910
 
-Cangjie support Plugin: 5.0.3.800
+Cangjie support Plugin: 5.0.3.906
 
 ## 开源协议
 

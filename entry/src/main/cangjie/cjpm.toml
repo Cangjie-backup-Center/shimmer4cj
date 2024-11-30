@@ -21,7 +21,7 @@
     path = "../../../../shimmer/src/main/cangjie"
 
 [package]
-  cjc-version = "0.53.10"
+  cjc-version = "0.53.13"
   compile-option = ""
   description = "CangjieUI Application"
   link-option = ""

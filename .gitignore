@@ -14,3 +14,8 @@
 **/*.cj.macrocall
 **/ability_mainability_entry.cj
 **/module_**_entry.cj
+**/**.lock
+oh-package-lock.json5
+entry/oh-package-lock.json5
+shimmer/BuildProfile.ets
+build-profile.json5

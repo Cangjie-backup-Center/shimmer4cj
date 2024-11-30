@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
  */
 package shimmer
 
@@ -193,7 +193,21 @@ public class Shimmer {
         if (repeatCount < -1) {
         	this.repeatCount = -1
         } else {
-        	this.repeatCount = repeatCount
+            match (repeatMode) {
+                case PlayMode.Reverse =>
+                    if (direction.getInt() == 0 || direction.getInt() == 1) {
+                        this.repeatCount = repeatCount + 1
+                    } else {
+                        this.repeatCount = repeatCount
+                    }
+                case _ =>
+                    if (direction.getInt() == 2 || direction.getInt() == 3) {
+                        this.repeatCount = repeatCount + 1
+                    } else {
+                        this.repeatCount = repeatCount
+                    }
+            }
+
         }
         return this
     }

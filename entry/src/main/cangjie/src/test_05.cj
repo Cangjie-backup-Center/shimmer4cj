@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
  */
 package ohos_app_cangjie_entry
 
@@ -20,6 +20,8 @@ import std.sync.Timer
 import std.sync.sleep
 import std.time.Duration
 
+import ohos.hilog.*
+
 @Entry
 @Component
 class Test05 {
@@ -36,52 +38,38 @@ class Test05 {
     private var timer2: ?Timer = None
 
     @State var flag = false
+
+    @State
+    var mShimmer01: Shimmer = Shimmer().showShimmer(false)
+
+    @Builder
+    func testComponent1() {
+        Column() {
+            Text(message).width(200).height(100)
+        }.alignItems(HorizontalAlign.Center).justifyContent(FlexAlign.Center)
+    }
+
     func build() {
         Scroll() {
             Column {
-                Button("测试").height(40).fontColor(0xFFFFFF).backgroundColor(0xFF0000)
-                    .margin(top: 5, bottom: 5).align(Alignment.Center).fontSize(16)
-                    .onClick {
-                        flag = true
-                    }
 
-                if (flag) {
-                	Canvas(canvasContext1).width(300).height(300).onReady({
-                        =>
-                            draw1(0)
-                    })
+                Text("循环测试").fontSize(20).padding(5).margin(5)
 
-                    Canvas(canvasContext2).width(300).height(300).onReady({
-                        =>
-
-                            draw2(0)
-
-                    })
+                Flex(FlexParams(justifyContent: FlexAlign.Center)) {
+                    ShimmerElement(mShimmer: mShimmer01, content: testComponent1)
                 }
+
+                Button("测试LEFT_TO_RIGHT").height(40).fontColor(0xFFFFFF).backgroundColor(0xFF0000)
+                    .margin(top: 5, bottom: 5).align(Alignment.Center).fontSize(16)
+                    .onClick { evt =>
+                        mShimmer01.setDirection(ShimmerDirections.LEFT_TO_RIGHT)
+                        mShimmer01.setRepeatMode(PlayMode.Reverse)
+                        mShimmer01.setRepeatCount(3)
+                        mShimmer01.setDuration(1000)
+                        mShimmer01.showShimmer(true)
+                    }
 
             }
         }
-    }
-
-    func draw1(i: Int64): Unit {
-//        if (let Some(t) <- timer1) {
-//        	t.cancel()
-//        }
-        AppLog.error("------------draw1-")
-    	canvasContext1.clearRect(0.0, 0.0, 300.0, 300.0)
-        canvasContext1.rect(0, 30, 50, 50)
-        canvasContext1.fill()
-        timer1 = Timer.once(Duration.millisecond * 500, {=> draw1((i+1))})
-    }
-
-    func draw2(i: Int64): Unit {
-//        if (let Some(t) <- timer2) {
-//        	t.cancel()
-//        }
-        AppLog.error("------------draw2-")
-        canvasContext2.clearRect(0.0, 0.0, 300.0, 300.0)
-        canvasContext2.rect(0, 50, 100, 100)
-        canvasContext2.fill()
-        timer2 = Timer.once(Duration.millisecond * 100, {=> draw2((i+1))})
     }
 }
