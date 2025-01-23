@@ -59,7 +59,7 @@ public class ShimmerElement {
     @State
     var mHeight: Float64 = 0.0
 
-    @State @Watch[shimmerChange] var mShimmer: Shimmer = Shimmer()
+    @State var mShimmer: Shimmer = Shimmer()
 
     protected override func aboutToAppear(): Unit {
         ids = generateID()
@@ -102,10 +102,6 @@ public class ShimmerElement {
                 )
             }
         }
-    }
-
-    func shimmerChange() {
-        Hilog.error(0x0000,"shimmerChange","--------------shimmerChange")
     }
 
     private func repeatControl(): Unit {
@@ -409,7 +405,7 @@ public class ShimmerElement {
         }
     }
 
-    private func setMoveDelay(widthOrHeight: Float64): Unit {
+    private func setMoveDelay(): Unit {
         var titlSin: Float64 = sinTilt()
         if (titlSin == 0.0) {
             moveDelay = Duration.millisecond * Float64(mShimmer.animationDuration) / (TILT_PARAM * TILT_COEFFICIENT)
