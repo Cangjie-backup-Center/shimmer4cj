@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package ohos_app_cangjie_entry
 
 import ohos.base.*
@@ -12,7 +9,7 @@ import ohos.router.*
 
 @Entry
 @Component
-class MyView {
+class EntryView {
     func build() {
         Row {
             Column {
@@ -54,3 +51,4 @@ class MyView {
         }.height(100.percent)
     }
 }
+
