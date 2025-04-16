@@ -185,9 +185,9 @@ testControl.setDropOffset(1.0)
 
 版本验证通过：
 
-DevEco Studio: 5.0.7.210
+DevEco Studio: 5.0.9.300
 
-Cangjie support Plugin: 5.0.7.200
+Cangjie support Plugin: 5.0.9.300
 
 ## 开源协议
 
