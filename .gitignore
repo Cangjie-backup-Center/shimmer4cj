@@ -19,3 +19,5 @@ oh-package-lock.json5
 entry/oh-package-lock.json5
 shimmer/BuildProfile.ets
 build-profile.json5
+**/IDL_Dependencies_List~
+**/build-script-cache

@@ -14,12 +14,8 @@ import std.math.sin
 import std.math.cos
 import std.math.tan
 import std.math.abs
-import std.math.min
-import std.math.max
 import std.math.MathExtension
 import std.sync.Timer
-import std.sync.sleep
-import std.time.Duration
 import std.regex.Regex
 
 import ohos.hilog.*
@@ -42,7 +38,7 @@ public class ShimmerElement {
     private var drawEnd: Bool = false
 
     private var moveDelay: Duration = Duration.millisecond * 40
-    private var coordinates: Array<Float64> = Array<Float64>([0.0, 0.0, 0.0, 0.0])
+    private var coordinates: Array<Float64> = [0.0, 0.0, 0.0, 0.0]
 
     private var gradientBase: Float64 = 0.0
     private var canvasGradient: CanvasGradient = canvasContext.createLinearGradient(gradientBase, 0.0, -50.0, 50.0)
@@ -70,7 +66,6 @@ public class ShimmerElement {
             t.cancel()
             timer = None
         }
-        canvasGradient.release()
     }
 
     func generateID(): String {
@@ -134,7 +129,6 @@ public class ShimmerElement {
 
         launch {
             canvasContext.clearRect(0.0, 0.0, mWidth, mHeight)
-            canvasGradient.release()
 
             if (mShimmer.shape == ShimmerShapes.LINEAR) {
                 hasTitl = titlConfirm()
@@ -419,11 +413,11 @@ public class ShimmerElement {
     }
 
     private func cosTilt(): Float64 {
-        return cos((Float64(90 - mShimmer.tilt) * Float64.PI) / 180.0)
+        return cos((Float64(90 - mShimmer.tilt) * Float64.GetPI()) / 180.0)
     }
 
     private func tanTilt(): Float64 {
-        return tan((Float64(90 - mShimmer.tilt) * Float64.PI) / 180.0)
+        return tan((Float64(90 - mShimmer.tilt) * Float64.GetPI()) / 180.0)
     }
 
     private func coordinatesOffset(startValue: Float64, endValue: Float64, percentValue: Float64): Float64 {

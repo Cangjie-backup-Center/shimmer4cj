@@ -3,9 +3,9 @@
 </div>
 
 <p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v0.0.2-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.53.13-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v1.0.0-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
 
@@ -185,9 +185,13 @@ testControl.setDropOffset(1.0)
 
 版本验证通过：
 
-DevEco Studio: 5.0.3.910
+    DevEco Studio: 5.1.0 Release(5.1.0.828SP1)
+    Cangjie support Plugin: 5.1.0.828
 
-Cangjie support Plugin: 5.0.3.906
+最低兼容版本：
+
+    DevEco Studio: 5.0.1 Release (5.0.5.315)
+    Cangjie support Plugin: 5.0.5.300
 
 ## 开源协议
 

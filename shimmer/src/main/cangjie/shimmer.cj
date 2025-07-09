@@ -8,9 +8,6 @@ import ohos.component.*
 import ohos.state_manage.*
 import ohos.state_macro_manage.*
 
-import std.math.max
-import std.math.min
-import std.time.Duration
 
 /**
  * class shimmer controller
@@ -20,8 +17,8 @@ public class Shimmer {
     var direction: ShimmerDirections = ShimmerDirections.LEFT_TO_RIGHT
     var shape: ShimmerShapes = ShimmerShapes.LINEAR
 
-    var colors: Array<Color> = Array<Color>([Color.BLACK, Color.WHITE, Color.WHITE, Color.BLACK])
-    var positions: Array<Float64> = Array<Float64>([0.0, 0.4, 0.6, 1.0])
+    var colors: Array<Color> = [Color.BLACK, Color.WHITE, Color.WHITE, Color.BLACK]
+    var positions: Array<Float64> = [0.0, 0.4, 0.6, 1.0]
 
     var highlightColor: Color = Color.WHITE
     var backgroundColor: Color = Color.BLACK
@@ -268,8 +265,8 @@ public class Shimmer {
         direction = ShimmerDirections.LEFT_TO_RIGHT
         shape = ShimmerShapes.LINEAR
 
-        colors = Array<Color>([Color.BLACK, Color.WHITE, Color.WHITE, Color.BLACK])
-        positions = Array<Float64>([0.0, 0.4, 0.6, 1.0])
+        colors = [Color.BLACK, Color.WHITE, Color.WHITE, Color.BLACK]
+        positions = [0.0, 0.4, 0.6, 1.0]
         highlightColor = Color.WHITE
         backgroundColor = Color.BLACK
 

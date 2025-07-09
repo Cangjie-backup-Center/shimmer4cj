@@ -5,9 +5,9 @@ package shimmer
 
 import ohos.display.getDefaultDisplaySync
 import ohos.component.getInspectorByKey
-import encoding.json.JsonValue
 import std.collection.HashMap
 import std.convert.*
+import stdx.encoding.json.JsonValue
 
 class ComponentRectUtils {
     var rect_left: Float64 = 0.0
